@@ -1,0 +1,198 @@
+
+Table "DimDate" {
+  "DateKey" int [pk]
+  "FullDate" text
+  "NameDay" text
+  "NameMonthDutch" text
+  "NameMonthEN" text
+  "NameDayDutch" text
+  "NameDayEN" text
+  "weekday" int
+  "NameQuarter" text
+  "NumberQuarter" text
+  "Year" int
+}
+
+
+
+Table "DimTime" {
+  "TimeKey" int [pk]
+  "Hour" int
+  "Minutes" int
+  "Seconds" int
+  "Fulltime" text
+  "TimeAM_PM" text
+}
+
+Table "DimWeatherStation" {
+  "WeatherStationKey" int [pk]
+  "WeatherStationName" text
+  "Point" text
+  "Latitude" float
+  "Longitude" float
+  "Altitude" float
+}
+
+Table "FactWeather" {
+  "DateKey" int [not null]
+  "TimeKey" int [not null]
+  "WeatherStationKey" int [not null]
+  "PrecipQuantity" float
+  "TempAvg" float
+  "TempMax" float
+  "TempMin" float
+  "TempGrassPt100Avg" float
+  "TempSoilAvg" float
+  "TempSoilAvg5cm" float
+  "TempSoilAvg10cm" float
+  "TempSoilAvg20cm" float
+  "TempSoilAvg50cm" float
+  "WindSpeed10m" float
+  "WindSpeedAvg30m" float
+  "WindGustsSpeed" float
+  "HumidityRelShelterAvg" float
+  "Pressure" float
+  "SunDuration" float
+  "ShortWaveFromSkyAvg" float
+  "SunIntAvg" float
+
+  Indexes {
+    (DateKey, TimeKey, WeatherStationKey) [pk]
+  }
+}
+
+Table "FactBelpex" {
+  "DateKey" int [not null]
+  "TimeKey" int [not null]
+  "BelpexPrice" float
+  "Belpex_RLP_MPrice" float
+
+  Indexes {
+    (DateKey, TimeKey) [pk]
+  }
+}
+
+Table "DimUser" {
+  "UserKey" int [pk]
+  "Warmtepomp_Indicator" bit
+  "Elektrisch_Voertuig_Indicator" bit
+  "PV_Installatie_Indicator" bit
+  "Contract_categorie" text
+}
+
+Table "FactUserData" {
+  "UserKey" int [not null]
+  "DateKey" int [not null]
+  "TimeKey" int [not null]
+  "Volume_Afname_kWh" float
+  "Volume_Injectie_kWh" float
+  "NettarievenKey" int
+
+  Indexes {
+    (UserKey, DateKey, TimeKey) [pk]
+  }
+}
+
+Table "DimNetbeheerder" {
+  "NetbeheerderKey" int [pk]
+  "naam" text
+}
+
+Table "FactNettarieven" {
+  "NettarievenKey" int [pk]
+  "netbeheerderKey" int
+  "start_dateKey" int
+  "end_dateKey" int
+  "Capaciteitstarief_digitale_meter" float
+  "Afnametarief_Digitale_meter_Normaal" float
+  "Afnametarief_Digitale_meter_exclusief_nacht" float
+  "Capaciteitstarief_klassieke_meter" float
+  "Afnametarief_klassieke_meter_normaal" float
+  "Afnametarief_klassieke_meter_exclusief_nacht" float
+  "prosumententarief" float
+  "Tarief_databeheer_Jaar_en_maandgelezen_meters" float
+  "Tarief_databeheer_Kwartiergelezen_meters" float
+}
+
+Table "FactBelasting" {
+  "BelastingKey" int [pk]
+  "start_dateKey" int
+  "end_dateKey" int
+  "Energiebijdrage" float
+  "accijns_verbruik_tussen_0_en_3000_kWh" float
+  "accijns_verbruik_tussen_3000_en_20000_kWh" float
+  "accijns_verbruik_tussen_20000_en_50000_kWh" float
+  "accijns_verbruik_tussen_50000_en_100000_kWh" float
+  "bijdrage_energiefond_residentieel" float
+  "bijdrage_energiefond_niet_residentieel" float
+}
+
+Table "DimContract" {
+  "ContractKey" int [pk]
+  "typeContract" text
+  "leverancierNaam" text
+}
+
+Table FactEnergyCost {
+  EnergyCostKey int [pk, increment]
+  DateKey int [not null]
+  ContractKey int [not null]
+  SingleMeterFixed float
+  DualMeterFixed float
+  DualMeterNightFixed float
+  ExclusiveNightMeterFixed float
+  SingleMeterVariableMeterFactor float
+  SingleMeterVariableBalancingCost float
+  DualMeterDayVariableMeterFactor float
+  DualMeterDayVariableBalancingCost float
+  DualMeterNightVariableMeterFactor float
+  DualMeterNightVariableBalancingCost float
+  ExclusiveNightMeterVariableMeterFactor float
+  ExclusiveNightMeterVariableBalancingCost float
+  DynamicMeterCost float
+  DynamicBalancingCost float
+  SingleMeterInjectionMeterFactor float
+  SingleMeterInjectionBalancingCost float
+  DualMeterDayInjectionMeterFactor float
+  DualMeterDayInjectionBalancingCost float
+  DualMeterNightInjectionMeterFactor float
+  DualMeterNightInjectionBalancingCost float
+  AdministrativeCost float
+  GreenElectricity float
+  WKK float
+}
+
+Ref:  DimDate.DateKey < FactEnergyCost.DateKey
+
+Ref: DimContract.ContractKey < FactEnergyCost.ContractKey
+
+Ref:"DimDate"."DateKey" < "FactWeather"."DateKey"
+
+Ref:"DimTime"."TimeKey" < "FactWeather"."TimeKey"
+
+Ref:"DimWeatherStation"."WeatherStationKey" < "FactWeather"."WeatherStationKey"
+
+Ref:"DimDate"."DateKey" < "FactBelpex"."DateKey"
+
+Ref:"DimTime"."TimeKey" < "FactBelpex"."TimeKey"
+
+Ref:"DimUser"."UserKey" < "FactUserData"."UserKey"
+
+Ref:"DimDate"."DateKey" < "FactUserData"."DateKey"
+
+Ref:"DimTime"."TimeKey" < "FactUserData"."TimeKey"
+
+Ref:"DimNetbeheerder"."NetbeheerderKey" < "FactNettarieven"."netbeheerderKey"
+
+Ref:"DimDate"."DateKey" < "FactNettarieven"."start_dateKey"
+
+Ref:"DimDate"."DateKey" < "FactNettarieven"."end_dateKey"
+
+Ref:"FactUserData"."NettarievenKey" < "FactNettarieven"."NettarievenKey"
+
+
+
+
+Ref:"FactNettarieven"."NettarievenKey" < "FactNettarieven"."start_dateKey"
+
+Ref:"FactNettarieven"."start_dateKey" < "FactNettarieven"."end_dateKey"

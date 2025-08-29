@@ -1,0 +1,3 @@
+UPDATE FactBelpex
+SET Belpex_RLP_MPrice = <NIEUWE_WAARDE>
+WHERE DateKey = <JOUW_DATEKEY> AND TimeKey = <JOUW_TIMEKEY>;

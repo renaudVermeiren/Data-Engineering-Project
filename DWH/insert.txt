@@ -1,0 +1,13 @@
+INSERT INTO DimContract 
+VALUES
+    (1, 'dynamisch', 'Luminus'),
+    (2, 'dynamisch', 'Octa+dynamic'),
+    (3, 'variable', 'Octa+ecoclear'),
+    (4, 'vast', 'Octa+fixed'),
+    (5, 'variable', 'Octa+smartvariable'),
+    (6, 'vast', 'Totalnext_vast'),
+    (7, 'variable', 'Totalpixel'),
+    (8, 'variable', 'Totalpixel_edrive'),
+    (9, 'variable', 'Totalpixie'),
+    (10, 'variable', 'dats24'),
+    (11, 'variable', 'eneco');

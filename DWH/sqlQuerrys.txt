@@ -1,0 +1,89 @@
+Alle oefeningen staan online.
+Het is wat prutsen en darts
+microsoft fabric?
+factuur piek: gemiddeld 2 de foto van uitkomsten is fout (wijkt een beetje af).
+je kan eventueel dax studio gebruiken. gratis download en daar uw querries beginnen schrijven.
+
+
+
+Waar is het bestand Heffingen.csv?
+
+
+SELECT count(EnergyCostKey) FROM FactEnergyCost where ContractKey = 10;
+
+SELECT max(AdministrativeCost)- min(AdministrativeCost) FROM energie.FactEnergyCost f inner join DimContract d on d.ContractKey=f.ContractKey
+where f.DateKey between 20240101 and 20250000 
+
+SELECT count(*) FROM energie.FactWeather where DateKey >= 20250301;
+
+SELECT TempAvg, WeatherStationName, DateKey FROM energie.FactWeather fw inner join DimWeatherStation dw on 
+fw.WeatherStationKey=dw.WeatherStationKey where DateKey >= 20250101 order by fw.TempAvg desc LIMIT 1;
+
+select sum(PrecipQuantity), WeatherStationKey FROM FactWeather where WeatherStationKey = 6434
+and DateKey >= 20250101 group by WeatherStationKey;
+
+select sum(GreenElectricity) + sum(WKK) as sum , d.leverancierNaam from FactEnergyCost f inner join DimContract d on f.ContractKey=d.ContractKey where DateKey >= 20240101 and DateKey <= 20241231 
+group by f.ContractKey order by sum desc LIMIT 1;  
+
+select sum(SunDuration), WeatherStationKey FROM FactWeather where WeatherStationKey = 6438
+and DateKey >= 20250101 group by WeatherStationKey;
+
+select * from FactEnergyCost f inner join DimContract d on 
+f.ContractKey=d.ContractKey where DateKey >= 20240101 and DateKey <= 20241231 
+and d.typeContract = 'vast'
+order by f.SingleMeterFixed limit 1;
+
+use energie;
+select max(SingleMeterInjectionMeterFactor ), leverancierNaam  FROM FactEnergyCost f inner join
+DimContract d on f.ContractKey = d.ContractKey where DateKey >= 20250101 and DateKey <= 202501031 group by leverancierNaam limit 1
+
+
+octa doet zijn prijs in gigaWat dus mee opassen
+vast contract btw af
+Hoe gaan ze aan de databank geraken als da lokaal staat bij mij
+administratieve kosten zijn jaarlijks ipv maandelijks
+
+eenvoudig leesbare sql statements.
+gemakkelijk 1 volledig in sql geen pandas
+gemakkelijk 3 is niet zo evident, totale inkomst injectie moet je op de juiste manier berekenen
+(belpex is het gemiddelde van de maand januari maal uw injectie (som van de injectie over de maand)
+gemiddeld 2 het gemiddelde is 4kw en 
+gemiideld 3 weet goed welke test je moet gebruiken voor statistiek
+
+
+
+
+Luminus = 1 dynamisch / /
+octa+dynamic = 2 dynamisch / / 
+octa+ecoclear = 3 variable / /
+octa+fixed = 4 vast Nog Niet
+octa +smartvariable = 5 variable / /
+totalnext_vast = 6 vast / /
+totalpixel = 7 variable / /
+totalpixel_edrive = 8 variabel / /
+totalpixie = 9 variable / /
+dats24 = 10 variable / /
+eneco zon wind flex= 11 variable / /
+
+use energie;
+INSERT INTO DimContract 
+VALUES
+    (1, 'dynamisch', 'Luminus'),
+    (2, 'dynamisch', 'Octa+dynamic'),
+    (3, 'variable', 'Octa+ecoclear'),
+    (4, 'vast', 'Octa+fixed'),
+    (5, 'variable', 'Octa+smartvariable'),
+    (6, 'vast', 'Totalnext_vast'),
+    (7, 'variable', 'Totalpixel'),
+    (8, 'variable', 'Totalpixel_edrive'),
+    (9, 'variable', 'Totalpixie'),
+    (10, 'variable', 'dats24'),
+    (11, 'variable', 'eneco');
+
+7 = SingleMeterDayVariableMeterFactor
+8 = SingleMeterDayVariableBalancingCost
+euro/mwh - > euro.kwh /1000
+
+
+
+SELECT FLOOR(Timekey / 10000) * 10000 AS hour, DateKey,UserKey,ROUND(SUM(CASE WHEN (FLOOR(TimeKey / 10000) BETWEEN 7 AND 21) AND WEEKDAY(STR_TO_DATE(DateKey, '%Y%m%d')) BETWEEN 0 AND 4 THEN Volume_Afname_kWh ELSE 0 END),3) AS VolumeUsageDay, ROUND(SUM(CASE WHEN(FLOOR(TimeKey / 10000) BETWEEN 22 AND 23 OR FLOOR(TimeKey / 10000) BETWEEN 0 AND 6) OR WEEKDAY(STR_TO_DATE(DateKey, '%Y%m%d')) IN (5 , 6) THEN Volume_Afname_kWh ELSE 0 END),3) AS VolumeUsageNight FROM FactUserData WHERE DateKey BETWEEN 20220101 AND 20220131 GROUP BY hour , DateKey , UserKey ORDER BY UserKey , DateKey , hour;

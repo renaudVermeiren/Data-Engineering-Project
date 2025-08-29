@@ -1,0 +1,90 @@
+swagger: "2.0"
+info:
+  title: Energie Data API
+  description: WebAPI voor het opvragen van energiegegevens via een Flask backend.
+  version: 1.0.0
+servers:
+  - url: http://vichogent.be:40159
+paths:
+  /verbruik:
+    get:
+      summary: Haal het totale verbruik en injectie op voor een gebruiker in een bepaalde maand.
+      parameters:
+        - in: query
+          name: ean
+          schema:
+            type: string
+          required: true
+          description: EAN-ID van de gebruiker.
+        - in: query
+          name: maand
+          schema:
+            type: string
+          required: true
+          description: Maand in de vorm JJJJMM (bv. 202205).
+      responses:
+        '200':
+          description: Succesvol opgehaald.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    totaal_verbruik:
+                      type: number
+                    totaal_injectie:
+                      type: number
+  /zonuren:
+    get:
+      summary: Haal gemiddelde zonuren op voor de afgelopen 31 dagen op een meetstation.
+      parameters:
+        - in: query
+          name: station_id
+          schema:
+            type: string
+          required: true
+          description: ID van de weatherstation.
+      responses:
+        '200':
+          description: Gemiddelde zonuren succesvol opgehaald.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    datum:
+                      type: string
+                      format: date
+                    gemiddelde_zonuren:
+                      type: number
+  /belpex:
+    post:
+      summary: Voeg een nieuwe Belpex-waarde toe.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - soort
+                - timestamp
+                - value
+              properties:
+                soort:
+                  type: string
+                  enum: [hourly, monthly]
+                timestamp:
+                  type: string
+                  format: date
+                value:
+                  type: number
+      responses:
+        '200':
+          description: Waarde succesvol toegevoegd.
+        '400':
+          description: Ongeldige input.
